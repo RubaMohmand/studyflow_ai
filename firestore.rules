@@ -1,0 +1,76 @@
+rules_version = '2';
+
+// StudyFlow AI — Firestore security rules.
+//
+// Principle: a user can read and write only their own subtree, and can never
+// write the fields that control what they have paid for. Entitlements and AI
+// usage counters are server-only (written by Cloud Functions / RevenueCat
+// webhooks with the Admin SDK, which bypasses these rules).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Fields the client is never allowed to set on itself.
+    function noPrivilegedFields() {
+      return !request.resource.data.diff(resource.data)
+        .affectedKeys()
+        .hasAny(['isPro', 'entitlement', 'expiresAt', 'aiQuotaOverride']);
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+
+      // Creation must not smuggle in a paid entitlement.
+      allow create: if isOwner(uid)
+        && !request.resource.data.keys().hasAny(
+             ['isPro', 'entitlement', 'expiresAt', 'aiQuotaOverride']);
+
+      allow update: if isOwner(uid) && noPrivilegedFields();
+
+      // Account deletion is handled by a Cloud Function so that subcollections
+      // are cleaned up too — a client delete would orphan them.
+      allow delete: if false;
+
+      match /exams/{examId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /plans/{planId} {
+        allow read, write: if isOwner(uid);
+
+        match /tasks/{taskId} {
+          allow read, write: if isOwner(uid);
+        }
+      }
+
+      // Study log is append-only: history must not be rewritten, because
+      // streaks and analytics are derived from it.
+      match /sessions/{sessionId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid);
+        allow update, delete: if false;
+      }
+
+      match /quizzes/{attemptId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid);
+        allow update, delete: if false;
+      }
+
+      // AI usage counters and entitlement mirror — readable so the UI can show
+      // "2 of 3 left today", but only the backend may write them.
+      match /meta/{docId} {
+        allow read: if isOwner(uid);
+        allow write: if false;
+      }
+    }
+
+    // Deny everything not explicitly matched above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,52 @@
+name: studyflow_ai
+description: "StudyFlow AI — Tell us your exam date. We'll build your study plan."
+publish_to: "none"
+version: 1.0.0+1
+
+# Requires Flutter 3.24 or newer (Dart 3.5+).
+# 3.24 is the floor because the focus timer uses PopScope.onPopInvokedWithResult.
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management — lightweight, no codegen.
+  provider: ^6.1.2
+
+  # Local persistence so study progress survives app restarts.
+  shared_preferences: ^2.2.3
+
+  # Used only by the remote AI adapter (talks to YOUR serverless proxy,
+  # never directly to a model provider — no API keys ship in this app).
+  http: ^1.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+# ---------------------------------------------------------------------------
+# Deliberately dependency-light so the project builds with zero external
+# configuration. Every third-party integration lives behind an abstraction in
+# lib/core/services/ with a mock implementation wired in by default.
+#
+# TODO(production): enable the real integrations by adding these and following
+# the TODO blocks in the matching service file:
+#
+#   firebase_core: ^3.6.0          -> core/services/auth/, core/services/backend/
+#   firebase_auth: ^5.3.1          -> core/services/auth/auth_service.dart
+#   cloud_firestore: ^5.4.4        -> core/services/backend/sync_store.dart
+#   purchases_flutter: ^8.1.0      -> core/services/subscription/ (RevenueCat)
+#   google_mobile_ads: ^5.1.0      -> core/services/ads/ (AdMob)
+#   wakelock_plus: ^1.2.8          -> features/timer (keep screen on in focus)
+#   flutter_local_notifications     -> study reminders
+# ---------------------------------------------------------------------------
+
+flutter:
+  uses-material-design: true
+  # TODO(production): bundle Inter / Satoshi TTFs here for the final type ramp.
+  # The theme currently uses the platform UI font tuned via AppTypography so the
+  # project has no binary asset dependencies and works fully offline.

@@ -1,0 +1,10 @@
+# Copy to android/key.properties and fill in.
+# NEVER commit key.properties or the .jks file — both are gitignored.
+#
+# Create the upload keystore first (see docs/release.md):
+#   keytool -genkey -v -keystore ~/studyflow-upload.jks \
+#     -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+storePassword=YOUR_KEYSTORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=upload
+storeFile=/Users/YOU/studyflow-upload.jks

@@ -1,0 +1,35 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Android
+android/.gradle/
+android/local.properties
+android/key.properties
+android/app/upload-keystore.jks
+android/app/google-services.json
+android/app/src/main/res/values/secrets.xml
+
+# macOS
+.DS_Store
+
+# Secrets — never commit these
+.env
+.env.*
+!.env.example
+*.jks
+dist/*.apk
+dist/*.aab
